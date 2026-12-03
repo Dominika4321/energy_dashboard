@@ -29,11 +29,10 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     res.status(status).json({ error: message });
 });
 
-const PORT = process.env.PORT || 3001;
-if (process.env.NODE_ENV !== 'production') {
-    const PORT = process.env.PORT || 3001;
-    app.listen(PORT, () => {
-        console.log(`Backend running on http://localhost:${PORT}`);
+if (!process.env.VERCEL) {
+    const port = Number(process.env.PORT ?? 3001);
+    app.listen(port, () => {
+        console.log(`Backend running on http://localhost:${port}`);
     });
 }
 
