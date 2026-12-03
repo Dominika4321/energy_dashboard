@@ -1,0 +1,29 @@
+// use prisma-8
+
+model User {
+  id        Int                @id @default(autoincrement())
+  email     String             @unique
+  passwordHash String
+  name      String?
+  createdAt DateTime           @default(now()) @onCreate(now())
+  reservations Reservation[]
+}
+
+model Charger{
+  id        Int                @id @default(autoincrement())
+  name     String
+  location   String
+  lat   Float
+  lon   Float
+  reservations Reservation[]
+}
+
+model Reservation{
+  id        Int                @id @default(autoincrement())
+  startTime DateTime
+  endTime DateTime
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+  charger Charger @relation(fields: [chargerId], references: [id])
+  chargerId Int
+}
