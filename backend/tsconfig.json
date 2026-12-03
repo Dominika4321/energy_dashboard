@@ -1,9 +1,7 @@
 {
   "compilerOptions": {
     "module": "CommonJS",
-    "moduleResolution": "node",
     "target": "ES2022",
-    "types": ["node"],
     "esModuleInterop": true,
     "sourceMap": true,
     "declaration": true,
