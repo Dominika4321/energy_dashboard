@@ -1,6 +1,5 @@
 import type {Charger, Reservation} from '../types/reservation';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+import { API_URL } from './config'
 
 function getAuthHeaders(): HeadersInit {
     const token = localStorage.getItem('auth_token');
@@ -25,26 +24,27 @@ async function requestJson<T>(
 }
 
 export function getChargers(): Promise<Charger[]> {
-    return requestJson<Charger[]>('/api/chargers', {
+    return requestJson<Charger[]>(`${API_URL}/chargers`, {
         headers: getAuthHeaders(),
     })
 }
+
 export function getChargersForTimeinput(input: { startTime: string; durationHours: number }): Promise<Charger[]> {
     const params = new URLSearchParams({
         startTime: input.startTime,
         durationHours: String(input.durationHours),
     });
 
-    return requestJson<Charger[]>(`/api/chargers/available?${params.toString()}`, {
+    return requestJson<Charger[]>(`${API_URL}/chargers/available?${params.toString()}`, {
         headers: getAuthHeaders(),
     });
 }
+
 export function getReservations(token: string): Promise<Reservation[]> {
-    return requestJson<Reservation[]>('/api/reservations', {
+    return requestJson<Reservation[]>(`${API_URL}/reservations`, {
         headers: { Authorization: `Bearer ${token}` },
     })
 }
-
 export async function createReservation(
     input: { chargerId: number; startTime: string; durationHours: number }): Promise<Reservation> {
     const res = await fetch(`${API_URL}/reservations`, {

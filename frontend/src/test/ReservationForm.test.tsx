@@ -19,6 +19,13 @@ const mockCreatedReservation = {
     endTime: '2026-06-17T15:00:00.000Z',
 };
 
+function futureLocalDateTime(): string {
+    const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+        .toISOString()
+        .slice(0, 16);
+}
+
 describe('ReservationForm', () => {
     beforeEach(() => {
         vi.restoreAllMocks();
@@ -29,10 +36,10 @@ describe('ReservationForm', () => {
         const user = userEvent.setup();
         render(<ReservationForm token="token" onCreated={vi.fn()} />);
 
-        await user.type(screen.getByLabelText(/start time/i), '2026-06-17T12:00');
+        await user.type(screen.getByLabelText(/start time/i), futureLocalDateTime());
         await user.click(screen.getByRole('button', { name: /create reservation/i }));
 
-        expect(screen.getByText('Please select a charger')).toBeInTheDocument();
+        expect(await screen.findByText('Please select a charger')).toBeInTheDocument();
     });
 
     it('allows selecting a charger from dropdown and submitting reservation', async () => {
@@ -44,13 +51,14 @@ describe('ReservationForm', () => {
 
         render(<ReservationForm token="token" onCreated={onCreated} />);
 
-        await user.click(screen.getByRole('button', { name: /choose a charger/i }));
+        await user.click(screen.getByRole('button', { name: /available chargers/i }));
         await waitFor(() => expect(screen.getByText('GreenPoint 1')).toBeInTheDocument());
         await user.click(screen.getByText('GreenPoint 1'));
 
         expect(screen.getByRole('button', { name: 'GreenPoint 1' })).toBeInTheDocument();
 
-        await user.type(screen.getByLabelText(/start time/i), '2026-06-17T12:00');
+        const startLocal = futureLocalDateTime();
+        await user.type(screen.getByLabelText(/start time/i), startLocal);
         await user.selectOptions(screen.getByLabelText(/duration/i), '3');
 
         await user.click(screen.getByRole('button', { name: /create reservation/i }));
@@ -58,12 +66,12 @@ describe('ReservationForm', () => {
         await waitFor(() => {
             expect(createSpy).toHaveBeenCalledWith({
                 chargerId: 1,
-                startTime: new Date('2026-06-17T12:00').toISOString(),
+                startTime: new Date(startLocal).toISOString(),
                 durationHours: 3,
             });
-            expect(onCreated).toHaveBeenCalledWith(mockCreatedReservation);
-            expect(screen.getByText('Reservation created successfully.')).toBeInTheDocument();
         });
+        expect(onCreated).toHaveBeenCalledWith(mockCreatedReservation);
+        expect(await screen.findByText('Reservation created successfully.')).toBeInTheDocument();
     });
 
     it('pre-fills form fields when initialData is passed', async () => {

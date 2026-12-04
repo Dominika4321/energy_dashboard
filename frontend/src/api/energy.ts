@@ -1,7 +1,8 @@
 import type { GenerationResponse, OptimalWindowResponse } from '../types/energy.routes'
+import { API_URL } from './config'
 
 export async function fetchEnergyMix(): Promise<GenerationResponse> {
-    const response = await fetch(`/api/generation`, {
+    const response = await fetch(`${API_URL}/generation`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
     })
@@ -22,7 +23,7 @@ export async function getEnergyMix(): Promise<GenerationResponse> {
 async function getOptimalChargingWindow(
     hours: number,
 ): Promise<OptimalWindowResponse> {
-    const response = await fetch(`/api/optimaltime?hours=${hours}`, {
+    const response = await fetch(`${API_URL}/optimaltime?hours=${hours}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' },
     })

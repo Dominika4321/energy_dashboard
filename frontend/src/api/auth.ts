@@ -1,10 +1,11 @@
 import type { AuthResponse } from '../types/auth'
+import { API_URL } from './config'
 
 async function postAuth(
-  endpoint: 'login' | 'register',
-  payload: Record<string, string | undefined>,
+    endpoint: 'login' | 'register',
+    payload: Record<string, string | undefined>,
 ): Promise<AuthResponse> {
-  const response = await fetch(`/api/auth/${endpoint}`, {
+  const response = await fetch(`${API_URL}/auth/${endpoint}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -24,9 +25,9 @@ export function login(email: string, password: string): Promise<AuthResponse> {
 }
 
 export function register(
-  email: string,
-  password: string,
-  name?: string,
+    email: string,
+    password: string,
+    name?: string,
 ): Promise<AuthResponse> {
   return postAuth('register', {
     email,
@@ -36,11 +37,11 @@ export function register(
 }
 
 export async function changePassword(
-  token: string,
-  currentPassword: string,
-  newPassword: string,
+    token: string,
+    currentPassword: string,
+    newPassword: string,
 ): Promise<{ message: string }> {
-  const response = await fetch('/api/auth/change-password', {
+  const response = await fetch(`${API_URL}/auth/change-password`, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
@@ -57,4 +58,3 @@ export async function changePassword(
 
   return data as { message: string }
 }
-
