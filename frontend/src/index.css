@@ -81,7 +81,6 @@
     color-scheme: dark;
 }
 
-/* index.css */
 :root {
     --color-wind: #00d2ff;
     --color-solar: #ffb300;
@@ -96,6 +95,10 @@
     --chart-stroke: #ffffff;
     --area-stroke: #10b981;
     --area-fill: #10b981;
+    --tooltip-bg: #ffffff;
+    --tooltip-border: #e2e8f0;
+    --tooltip-text: #0f172a;
+    --tooltip-item: #059669;
 }
 
 .dark {
@@ -112,4 +115,8 @@
     --chart-stroke: #07473a;
     --area-stroke: #059669;
     --area-fill: #022c22;
+    --tooltip-bg: #022c22;
+    --tooltip-border: #065f46;
+    --tooltip-text: #ecfdf5;
+    --tooltip-item: #34d399;
 }

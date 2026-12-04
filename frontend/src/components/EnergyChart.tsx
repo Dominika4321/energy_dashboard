@@ -132,7 +132,17 @@ export function EnergyChart() {
                                             />
                                         ))}
                                     </Pie>
-                                    <Tooltip formatter={(value) => `${value}%`} />
+                                    <Tooltip
+                                        formatter={(value) => `${value}%`}
+                                        contentStyle={{
+                                            backgroundColor: 'var(--tooltip-bg)',
+                                            borderColor: 'var(--tooltip-border)',
+                                            borderRadius: '0.5rem',
+                                            color: 'var(--tooltip-text)',
+                                        }}
+                                        itemStyle={{ color: 'var(--tooltip-text)' }}
+                                        labelStyle={{ color: 'var(--tooltip-item)', fontWeight: 600 }}
+                                    />
                                     {index === 0 && (
                                         <Legend
                                             verticalAlign="bottom"
@@ -158,7 +168,17 @@ export function EnergyChart() {
                             <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.2} />
                             <XAxis dataKey="time" tick={{ fontSize: 11 }} minTickGap={32} />
                             <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
-                            <Tooltip formatter={(value) => [`${value}%`, 'Clean energy']} />
+                            <Tooltip
+                                formatter={(value) => [`${value}%`, 'Clean energy']}
+                                contentStyle={{
+                                    backgroundColor: 'var(--tooltip-bg)',
+                                    borderColor: 'var(--tooltip-border)',
+                                    borderRadius: '0.5rem',
+                                    color: 'var(--tooltip-text)',
+                                }}
+                                itemStyle={{ color: 'var(--tooltip-item)' }}
+                                labelStyle={{ color: 'var(--tooltip-text)', fontWeight: 600, marginBottom: '4px' }}
+                            />
                             <Area
                                 type="monotone"
                                 dataKey="cleanPerc"
