@@ -2,8 +2,8 @@
 
 A web app for electric car owners: see how green the UK energy mix is over the next days, find the cleanest time to charge, and reserve a charger.
 
-- **Live app:** `https://energy-dashboard-3g5z.vercel.app/`
-- **API health check:** `https://energy-dashboard-sage-kappa.vercel.app/`
+- **Live app:** https://energy-dashboard-3g5z.vercel.app/
+- **API health check:** https://energy-dashboard-sage-kappa.vercel.app/
 
 Energy data comes from the [Carbon Intensity API](https://carbon-intensity.github.io/api-definitions/). Clean energy = biomass, nuclear, hydro, wind, solar.
 
