@@ -25,7 +25,16 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
         typeof (err as { status: unknown }).status === 'number'
             ? (err as { status: number }).status
             : 500;
-    const message = err instanceof Error ? err.message : 'Internal Server Error';
+    if (status === 500) {
+        console.error(err);
+    }
+    const message =
+        status === 500
+            ? 'Internal Server Error'
+            : err instanceof Error
+                ? err.message
+                : 'Internal Server Error';
+
     res.status(status).json({ error: message });
 });
 

@@ -1,3 +1,6 @@
+import { createHttpError } from '../errors.js';
+import { INTERVALS_PER_HOUR } from '../constants.js';
+
 interface FuelItem {
     fuel: string;
     perc: number;
@@ -20,11 +23,22 @@ export interface DaySummary {
 
 const CLEAN_ENERGY = new Set(['biomass', 'nuclear', 'hydro', 'wind', 'solar']);
 const API_BASE_URL = 'https://api.carbonintensity.org.uk/generation';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function roundToOneDecimal(value: number): number {
+    return Math.round(value * 10) / 10;
+}
 
 async function fetchGenerationIntervals(from: Date, to: Date): Promise<ApiInterval[]> {
-    const response = await fetch(`${API_BASE_URL}/${from.toISOString()}/${to.toISOString()}`);
+    let response: Response;
+    try {
+        response = await fetch(`${API_BASE_URL}/${from.toISOString()}/${to.toISOString()}`);
+    } catch {
+        throw createHttpError(502, 'Unable to fetch data.');
+    }
+
     if (!response.ok) {
-        throw Object.assign(new Error('Unable to fetch data.'), { status: 502 });
+        throw createHttpError(502, 'Unable to fetch data.');
     }
     const json = (await response.json()) as GenerationResponse;
     return json.data ?? [];
@@ -49,7 +63,7 @@ export async function getGenerationSummary() {
         if (!date || !todayStr) continue;
 
         const diffDays = Math.floor(
-            (new Date(date).getTime() - new Date(todayStr).getTime()) / (1000 * 60 * 60 * 24)
+            (new Date(date).getTime() - new Date(todayStr).getTime()) / DAY_MS,
         );
         if (diffDays < 0 || diffDays > 2) continue;
 
@@ -71,7 +85,7 @@ export async function getGenerationSummary() {
 
         timeline.push({
             from: interval.from,
-            cleanPerc: Math.round(intervalCleanPerc * 10) / 10,
+            cleanPerc: roundToOneDecimal(intervalCleanPerc),
         });
     }
 
@@ -87,7 +101,7 @@ export async function getGenerationSummary() {
             if (percs.length === 0) continue;
             const sum = percs.reduce((acc, p) => acc + p, 0);
             const avg = sum / percs.length;
-            averages[fuel] = Math.round(avg * 10) / 10;
+            averages[fuel] = roundToOneDecimal(avg);
             totalEnergy += sum;
 
             if (CLEAN_ENERGY.has(fuel)) {
@@ -98,7 +112,7 @@ export async function getGenerationSummary() {
 
         summary[date] = {
             averages,
-            cleanEnergyAvg: Math.round(cleanEnergyAvg * 10) / 10,
+            cleanEnergyAvg: roundToOneDecimal(cleanEnergyAvg),
         };
     }
 
@@ -127,11 +141,9 @@ export async function getOptimalChargingWindow(hours: number) {
         return { from: interval.from, to: interval.to, cleanPerc };
     });
 
-    const windowSize = hours * 2;
+    const windowSize = hours * INTERVALS_PER_HOUR;
     if (flat.length < windowSize) {
-        throw Object.assign(new Error('Not enough forecast data for the requested window.'), {
-            status: 502,
-        });
+        throw createHttpError(502, 'Not enough forecast data for the requested window.');
     }
 
     let bestStart = 0;
@@ -153,12 +165,12 @@ export async function getOptimalChargingWindow(hours: number) {
     const first = flat[bestStart];
     const last = flat[bestStart + windowSize - 1];
     if (!first || !last) {
-        throw Object.assign(new Error('Unable to determine optimal window.'), { status: 500 });
+        throw createHttpError(500, 'Unable to determine optimal window.');
     }
 
     return {
         from: first.from,
         to: last.to,
-        cleanEnergyAvg: Math.round((bestSum / windowSize) * 10) / 10,
+        cleanEnergyAvg: roundToOneDecimal(bestSum / windowSize),
     };
 }

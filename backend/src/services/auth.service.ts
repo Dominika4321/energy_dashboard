@@ -1,6 +1,8 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { db } from '../prisma/db.js';
+import { createHttpError } from '../errors.js';
+import { BCRYPT_ROUNDS } from '../constants.js';
 
 const TOKEN_EXPIRES_IN = '7d';
 
@@ -14,10 +16,6 @@ function getJwtSecret(): string {
 
 function signToken(userId: number): string {
     return jwt.sign({ userId }, getJwtSecret(), { expiresIn: TOKEN_EXPIRES_IN });
-}
-
-function createHttpError(status: number, message: string): Error & { status: number } {
-    return Object.assign(new Error(message), { status });
 }
 
 function toPublicUser(user: {
@@ -49,7 +47,7 @@ export async function registerUser(input: {
         throw createHttpError(409, 'Duplicate email address.');
     }
 
-    const passwordHash = await bcrypt.hash(input.password, 10);
+    const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
 
     const user = await db.orm.public.User.create({
         email: normalizedEmail,
@@ -81,7 +79,7 @@ export async function changePassword(input: {
         throw createHttpError(401, 'Incorrect current password');
     }
 
-    const passwordHash = await bcrypt.hash(input.newPassword, 10);
+    const passwordHash = await bcrypt.hash(input.newPassword, BCRYPT_ROUNDS);
 
     await db.orm.public.User
         .where({ id: input.userId })

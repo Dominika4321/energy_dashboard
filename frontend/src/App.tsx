@@ -116,7 +116,7 @@ function App() {
       <header className="app-header">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-6">
-            <img src="../public/img_1.png" width={50} height={50} />
+            <img src="/img_1.png"  width={50} height={50} alt="UK Energy Dashboard logo"/>
             <span className="app-logo">UK Energy Dashboard</span>
 
             <nav className="flex items-center gap-1">

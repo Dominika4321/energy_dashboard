@@ -8,18 +8,19 @@ import {
     getUserReservations,
     removeReservation,
 } from '../services/reservation.service.js';
+import { MIN_HOURS, MAX_HOURS } from '../constants.js';
 
 const router = Router();
 
 const availableChargersQuerySchema = z.object({
     startTime: z.string().min(1),
-    durationHours: z.coerce.number().int().min(1).max(6),
+    durationHours: z.coerce.number().int().min(MIN_HOURS).max(MAX_HOURS),
 });
 
 const createReservationSchema = z.object({
     chargerId: z.number().int().positive(),
     startTime: z.string().min(1),
-    durationHours: z.number().int().min(1).max(6),
+    durationHours: z.number().int().min(MIN_HOURS).max(MAX_HOURS),
 });
 
 router.get('/chargers', async (_req, res) => {

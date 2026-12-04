@@ -4,11 +4,12 @@ import {
     getGenerationSummary,
     getOptimalChargingWindow,
 } from '../services/energyData.service.js';
+import { MIN_HOURS, MAX_HOURS } from '../constants.js';
 
 const router = Router();
 
 const optimalTimeQuerySchema = z.object({
-    hours: z.coerce.number().int().min(1).max(6),
+    hours: z.coerce.number().int().min(MIN_HOURS).max(MAX_HOURS),
 });
 
 router.get('/generation', async (_req, res) => {
@@ -21,7 +22,7 @@ router.get('/optimaltime', async (req, res) => {
     if (!parsed.success) {
         res.status(400).json({
             success: false,
-            message: 'hours must be a number between 1 and 6',
+            message: `hours must be a number between ${MIN_HOURS} and ${MAX_HOURS}`,
         });
         return;
     }

@@ -16,9 +16,6 @@ export async function fetchEnergyMix(): Promise<GenerationResponse> {
     return data as GenerationResponse
 }
 
-export async function getEnergyMix(): Promise<GenerationResponse> {
-    return fetchEnergyMix()
-}
 
 async function getOptimalChargingWindow(
     hours: number,

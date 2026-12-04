@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { fetchOptimalWindow } from '../api/energy';
+import { getChargersForTimeinput } from '../api/reservation';
 import type { OptimalWindowResponse } from '../types/energy.routes';
-import {getChargersForTimeinput} from "../api/reservation.ts";
-import type {Charger} from "../types/reservation.ts";
+import type { Charger } from '../types/reservation';
+
+const MIN_HOURS = 1;
+const MAX_HOURS = 6;
+
 interface ChargingFormProps {
     onSelectCharger: (data: {
         chargerId: number;
@@ -12,11 +16,11 @@ interface ChargingFormProps {
 }
 
 export function ChargingForm({ onSelectCharger }: ChargingFormProps) {
-    const [hours, setHours] = useState<number>(1);
+    const [hours, setHours] = useState<number>(MIN_HOURS);
     const [result, setResult] = useState<OptimalWindowResponse['data'] | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [availableChargers,setAvailableChargers] = useState<Charger[]>([]);
+    const [availableChargers, setAvailableChargers] = useState<Charger[]>([]);
 
     const handleSubmit = async () => {
         setLoading(true);
@@ -52,14 +56,15 @@ export function ChargingForm({ onSelectCharger }: ChargingFormProps) {
                     Charging duration (hours):
                     <input
                         type="number"
-                        min={1}
-                        max={6}
+                        min={MIN_HOURS}
+                        max={MAX_HOURS}
                         value={hours}
                         onChange={(e) => setHours(Number(e.target.value))}
                         className="input-field w-16"
                     />
                 </label>
                 <button
+                    type="button"
                     onClick={handleSubmit}
                     disabled={loading}
                     className="btn-primary py-2.5"
@@ -72,13 +77,19 @@ export function ChargingForm({ onSelectCharger }: ChargingFormProps) {
 
             {result && (
                 <div className="card-subtle mt-5 space-y-2 text-sm">
-                    <p><strong>Start:</strong> {new Date(result.from).toLocaleString()}</p>
-                    <p><strong>End:</strong> {new Date(result.to).toLocaleString()}</p>
+                    <p>
+                        <strong>Start:</strong> {new Date(result.from).toLocaleString()}
+                    </p>
+                    <p>
+                        <strong>End:</strong> {new Date(result.to).toLocaleString()}
+                    </p>
                     <p>
                         <strong>Avg clean energy:</strong>{' '}
                         <span className="badge-green">{result.cleanEnergyAvg}%</span>
                     </p>
-                    <p className="pt-2"><strong>Available chargers for this time:</strong></p>
+                    <p className="pt-2">
+                        <strong>Available chargers for this time:</strong>
+                    </p>
                     {availableChargers.length > 0 ? (
                         <ul className="mt-3 space-y-2">
                             {availableChargers.map((charger) => (
@@ -91,6 +102,7 @@ export function ChargingForm({ onSelectCharger }: ChargingFormProps) {
                                         <span className="text-muted">{charger.location}</span>
                                     </span>
                                     <button
+                                        type="button"
                                         onClick={() =>
                                             onSelectCharger({
                                                 chargerId: charger.id,

@@ -1,66 +1,87 @@
-# UK EV Energy Dashboard
+# UK Energy Dashboard
 
-Web application for EV drivers to inspect the UK energy mix, find the cleanest charging window, and book chargers.
+A web app for electric car owners: see how green the UK energy mix is over the next days, find the cleanest time to charge, and reserve a charger.
 
-## Stack
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, Recharts, Leaflet
-- **Backend:** Node.js, Express, TypeScript, Prisma ORM, Zod, JWT
-- **Database:** PostgreSQL (Neon / Docker for local development)
+- **Live app:** `https://energy-dashboard-3g5z.vercel.app/`
+- **API health check:** `https://energy-dashboard-sage-kappa.vercel.app/`
 
-## Running locally
+Energy data comes from the [Carbon Intensity API](https://carbon-intensity.github.io/api-definitions/). Clean energy = biomass, nuclear, hydro, wind, solar.
 
-1. Install dependencies from the repository root:
-```bash
-npm install
+## Structure
+
+```
+backend/   Express + TypeScript API, Prisma 8, PostgreSQL
+frontend/  React + TypeScript (Vite), Tailwind, Recharts
 ```
 
-2. Configure `backend/.env`:
-```env
-DATABASE_URL="postgresql://..."
-JWT_SECRET="your-secret-key"
-```
+## Run locally
 
-3. Initialize the database schema and seed initial chargers:
+Requirements: Node.js 20+ and a PostgreSQL database (e.g. Neon).
+
+**Backend**
+
 ```bash
 cd backend
-npx prisma contract emit
-npx prisma db init
-npm run seed
+cp .env.example .env      # set DATABASE_URL and JWT_SECRET
+npm install
+npm run contract:emit     # generate Prisma contract files
+npm run seed              # sample chargers
+npm run dev               # http://localhost:3001
 ```
 
-4. Start backend and frontend in two separate terminals:
+**Frontend**
+
 ```bash
-cd backend && npm run dev    # http://localhost:3001
-cd frontend && npm run dev   # http://localhost:5173
+cd frontend
+npm install
+npm run dev               # /api is proxied to http://localhost:3001
 ```
 
-## Running tests
+**Tests**
 
-From the repository root:
-```bash
-npm test
-```
-
-Or per workspace:
 ```bash
 cd backend && npm test
 cd frontend && npm test
 ```
 
-## Testing strategy & justification
+## Environment variables
 
-### Backend (`backend/src/test/`)
-- **Energy mix & sliding window (`energyData.service.test.ts`):** The core domain algorithm aggregates 30-minute intervals across 3 days and finds the cleanest consecutive window (`hours * 2` intervals). Off-by-one or grouping bugs here silently produce wrong charging recommendations, so verifying it with deterministic mocked API responses is critical.
-- **Reservation validation & conflict detection (`reservation.service.test.ts`):** Enforces all business invariants — rejecting past start times, durations outside 1–6 full hours, overlapping bookings on the same charger (`409`), and missing/unauthorized cancellations (`404`).
-- **Authentication & middleware (`auth.service.test.ts`, `authMiddleware.test.ts`):** Ensures passwords are never exposed in responses, duplicate emails are rejected, and protected endpoints block missing or invalid JWT tokens (`401`).
+| App      | Variable        | Description                                      |
+|----------|-----------------|--------------------------------------------------|
+| backend  | `DATABASE_URL`  | PostgreSQL connection string                     |
+| backend  | `JWT_SECRET`    | Secret used to sign tokens                       |
+| frontend | `VITE_API_URL`  | Backend URL ending in `/api` (production only)   |
 
-### Frontend (`frontend/src/test/`)
-- **Auth flow (`AuthForm.test.tsx`):** Verifies login/register mode switching, form submission, and clear error feedback on failed authentication.
-- **Optimal window finder (`ChargingForm.test.tsx`):** Confirms user input (1–6 hours) triggers the API call and renders the returned window or error state cleanly.
-- **Reservations management (`MyReservations.test.tsx`):** Covers empty states, switching between list and calendar views, and reservation cancellation callbacks.
+## Features
 
-## Additional features
-- **Light & Dark mode:** Theme toggle persisted in `localStorage` with `prefers-color-scheme` fallback and matching chart/map styling.
-- **Interactive London charger map:** Built with Leaflet & OpenStreetMap and one-click booking prefill.
-- **User authentication & password management:** JWT-based registration, login, and password change (`PATCH /api/auth/change-password`), keeping the energy dashboard public while protecting bookings.
-- **Available chargers lookup:** Automatic filtering of conflict-free chargers for the optimal charging window (`GET /api/chargers/available`).
+- **Energy mix:** today, tomorrow and the day after, with per-source averages, clean share, a "greenest day" badge and a 30-minute clean-energy forecast chart.
+- **Best charging window (1-6 h):** cleanest start/end and average clean share across tomorrow and the day after (may cross midnight), plus chargers free in that window.
+- **Reservations:** choose a charger, book, list, cancel, calendar view. Past start times and overlapping slots on the same charger are rejected.
+- **Auth:** register, log in, change password (JWT).
+
+## Design decisions
+
+- **Express + Prisma 8 + PostgreSQL:** simple and typed; the data (users, chargers, reservations) is relational.
+- **Two separate apps:** backend and frontend are deployed independently on Vercel.
+- **Layers:** routes (HTTP + zod validation) → services (logic) → database. Errors carry an HTTP status and are handled in one place.
+- **Best window:** sliding window over 30-minute intervals (`hours * 2` intervals).
+- **Time zones:** days are computed in UTC. "Next two days" is interpreted as tomorrow and the day after.
+- **Incomplete external data:** if the Carbon Intensity API fails, the backend returns 502 and the UI shows an error with a retry button. If there are too few intervals for the requested window, that request fails with 502. Day averages use the intervals that were returned.
+- **ESM imports use `.js` extensions** so the compiled code runs on Node/Vercel.
+
+## Tests
+
+Tests focus on the logic where bugs would hurt most:
+
+- **Backend:** best-window calculation, reservation rules (past start, duration, overlaps, ownership), auth and JWT middleware.
+- **Frontend:** API clients, auth form, reservation form validation, charging form, reservation list/calendar.
+
+## Known limitations
+
+- The overlap check and the insert are not atomic, so two simultaneous requests could book the same slot. A database-level exclusion constraint would fix this.
+- Availability and overlap filtering is done in memory, which is fine at this scale.
+- The JWT is stored in `localStorage` (simple, but exposed to XSS).
+
+## Extras
+
+Dark/light mode, responsive layout, charger map, calendar view, clean-energy forecast chart, "greenest day" highlight.

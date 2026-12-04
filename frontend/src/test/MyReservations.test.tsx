@@ -17,8 +17,8 @@ vi.mock('../api/reservation', () => ({
 const sampleReservations: Reservation[] = [
   {
     id: 1,
-    startTime: '2026-12-04T10:00:00Z',
-    endTime: '2026-12-04T12:00:00Z',
+    startTime: '2099-12-04T10:00:00Z',
+    endTime: '2099-12-04T12:00:00Z',
     userId: 1,
     chargerId: 1,
     chargerName: 'Charger A1',
@@ -64,7 +64,7 @@ describe('MyReservations', () => {
     expect(screen.getByText('Charger A1')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Calendar' }))
-    expect(screen.getByText('2026-12-04')).toBeInTheDocument()
+    expect(screen.getByText('2099-12-04')).toBeInTheDocument()
   })
 
   it('cancels reservation and calls onCancelled', async () => {

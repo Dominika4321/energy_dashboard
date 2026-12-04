@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fetchEnergyMix, getEnergyMix, fetchOptimalWindow } from '../../api/energy';
+import { fetchEnergyMix, fetchOptimalWindow } from '../../api/energy';
 
 const mockGenerationResponse = {
     success: true,
@@ -34,7 +34,7 @@ describe('energy API test', () => {
         vi.clearAllMocks();
     });
 
-    describe('fetchEnergyMix / getEnergyMix', () => {
+    describe('fetchEnergyMix', () => {
         it('calls GET /api/generation and returns parsed data', async () => {
             fetchMock.mockResolvedValue({
                 ok: true,
@@ -50,17 +50,7 @@ describe('energy API test', () => {
             expect(result).toEqual(mockGenerationResponse);
         });
 
-        it('getEnergyMix delegates to fetchEnergyMix', async () => {
-            fetchMock.mockResolvedValue({
-                ok: true,
-                json: vi.fn().mockResolvedValue(mockGenerationResponse),
-            });
 
-            const result = await getEnergyMix();
-
-            expect(fetchMock).toHaveBeenCalledTimes(1);
-            expect(result).toEqual(mockGenerationResponse);
-        });
 
         it('throws error with backend message when response is not ok', async () => {
             fetchMock.mockResolvedValue({
