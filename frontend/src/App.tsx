@@ -272,6 +272,29 @@ function App() {
           </div>
         )}
       </main>
+      <footer className="mt-auto border-t border-slate-200/80 bg-white/60 backdrop-blur-xs dark:border-emerald-900/70 dark:bg-emerald-950/60">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs sm:flex-row">
+          <div className="flex items-center gap-2 text-slate-600 dark:text-emerald-200/80">
+            <span className="font-medium text-slate-800 dark:text-emerald-100">
+              UK Energy Dashboard
+            </span>
+            <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+            <span>Demo application - charger locations and bookings are simulated</span>
+          </div>
+
+          <p className="text-muted">
+            Forecast data via{' '}
+            <a
+                href="https://carbon-intensity.github.io/api-definitions/?shell#get-generation-from-to"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-300"
+            >
+              National Energy System Operator API
+            </a>
+          </p>
+        </div>
+      </footer>
     </div>
   )
 }
