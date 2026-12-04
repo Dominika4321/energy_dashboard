@@ -1,9 +1,9 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import 'dotenv/config';
-import authRoutes from './routes/auth.routes';
-import energyRoutes from './routes/energy.routes';
-import reservationRoutes from './routes/reservation.routes';
+import authRoutes from './routes/auth.routes.js';
+import energyRoutes from './routes/energy.routes.js';
+import reservationRoutes from './routes/reservation.routes.js';
 
 export const app = express();
 app.use(cors());

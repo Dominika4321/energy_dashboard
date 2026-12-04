@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { authMiddleware, type AuthRequest } from '../middleware/authMiddleware';
+import { authMiddleware, type AuthRequest } from '../middleware/authMiddleware.js';
 import {
     createReservation,
     getAvailableChargers,
     getChargers,
     getUserReservations,
     removeReservation,
-} from '../services/reservation.service';
+} from '../services/reservation.service.js';
 
 const router = Router();
 

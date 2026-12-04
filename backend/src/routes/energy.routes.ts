@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
     getGenerationSummary,
     getOptimalChargingWindow,
-} from '../services/energyData.service';
+} from '../services/energyData.service.js';
 
 const router = Router();
 

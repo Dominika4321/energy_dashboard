@@ -1,4 +1,4 @@
-import { db } from '../prisma/db';
+import { db } from '../prisma/db.js';
 
 function createHttpError(status: number, message: string): Error & { status: number } {
     return Object.assign(new Error(message), { status });

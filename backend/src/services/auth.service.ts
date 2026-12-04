@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { db } from '../prisma/db';
+import { db } from '../prisma/db.js';
 
 const TOKEN_EXPIRES_IN = '7d';
 

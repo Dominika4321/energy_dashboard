@@ -1,8 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { authMiddleware, type AuthRequest } from '../middleware/authMiddleware';
-import { changePassword, loginUser, registerUser } from '../services/auth.service';
-
+import { authMiddleware, type AuthRequest } from '../middleware/authMiddleware.js';
+import { changePassword, loginUser, registerUser } from '../services/auth.service.js';
 const router = Router();
 
 const registerSchema = z.object({
